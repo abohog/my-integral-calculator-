@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Integral Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.0/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: auto; }
+        .controls { display: grid; gap: 10px; margin-bottom: 20px; }
+        input { padding: 8px; }
+        button { padding: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2>Integral Calculator</h2>
+    <div class="controls">
+        <label>Function f(x): <input type="text" id="func" value="x^2"></label>
+        <label>Lower Limit (a): <input type="number" id="lower" value="0"></label>
+        <label>Upper Limit (b): <input type="number" id="upper" value="2"></label>
+        <button onclick="calculate()">Calculate & Plot</button>
+    </div>
+
+    <div id="result"><strong>Result:</strong> -</div>
+    <canvas id="myChart" width="400" height="200"></canvas>
+
+    <script>
+        let chart;
+        function calculate() {
+            const fStr = document.getElementById('func').value;
+            const a = parseFloat(document.getElementById('lower').value);
+            const b = parseFloat(document.getElementById('upper').value);
+
+            try {
+                // Calculate integral numerically
+                const f = math.compile(fStr);
+                const steps = 100;
+                const dx = (b - a) / steps;
+                let area = 0;
+                let dataPoints = [];
+
+                for (let i = 0; i <= steps; i++) {
+                    let x = a + (i * dx);
+                    let y = f.evaluate({x: x});
+                    dataPoints.push({x: x, y: y});
+                    if (i < steps) area += y * dx; // Midpoint rule approximation
+                }
+
+                document.getElementById('result').innerHTML = `<strong>Result:</strong> ${area.toFixed(4)}`;
+                renderChart(dataPoints);
+            } catch (e) {
+                alert("Invalid function format.");
+            }
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('myChart').getContext('2d');
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: 'f(x)',
+                        data: data,
+                        borderColor: 'blue',
+                        fill: true
+                    }]
+                },
+                options: { scales: { x: { type: 'linear' } } }
+            });
+        }
+    </script>
+</body>
+</html>
